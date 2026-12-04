@@ -1,0 +1,81 @@
+{
+  "name": "qwen4-35b-a3b-ud-q8-k-xl",
+  "load_s": 52.6,
+  "rss_gib": 2.13,
+  "avg_decode_tps": 132.16,
+  "avg_ttft_ms": 106.2,
+  "results": [
+    {
+      "id": "gsm8k_math",
+      "ttft_ms": 130.0,
+      "wall_s": 1.02,
+      "out_toks": 126,
+      "decode_tps": 141.85,
+      "content": "## Solving the Problem\n\n**Step 1: Find the number of eggs Janet uses for herself.**\n\n- Eggs eaten for breakfast: 3\n- Eggs used for muffins: 4\n- Total used: 3 + 4 = 7\n\n**Step 2: Find the remaining eggs to sell.**\n\n- 16 total eggs \u2212 7 used = 9 eggs remaining\n\n**Step 3: Calculate daily earnings.**\n\n- 9 eggs \u00d7 $2 per egg = **$18**\n\nJanet makes **$18** every day at the farmers' market.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "math500_series",
+      "ttft_ms": 88.1,
+      "wall_s": 2.31,
+      "out_toks": 369,
+      "decode_tps": 165.77,
+      "content": "# Finding the Sum of $\\sum_{n=1}^{\\infty} \\frac{n}{3^n}$\n\n## Setting Up the Geometric Series Approach\n\nI'll use the known result for $\\sum_{n=1}^{\\infty} n x^n$. Starting with the geometric series:\n\n$$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x} \\quad \\text{for } |x| < 1$$\n\nTaking the derivative with respect to $x$:\n\n$$\\sum_{n=1}^{\\infty} n x^{n-1} = \\frac{1}{(1-x)^2}$$\n\nMultiplying both sides by $x$:\n\n$$\\sum_{n=1}^{\\infty} n x^n = \\frac{x}{(1-x)^2}$$\n\n## Evaluating at $x = \\frac{1}{3}$\n\n$$\\sum_{n=1}^{\\infty} \\frac{n}{3^n} = \\frac{\\frac{1}{3}}{\\left(1 - \\frac{1}{3}\\right)^2} = \\frac{\\frac{1}{3}}{\\left(\\frac{2}{3}\\right)^2} = \\frac{\\frac{1}{3}}{\\frac{4}{9}} = \\frac{1}{3} \\cdot \\frac{9}{4} = \\frac{9}{12} = \\frac{3}{4}$$\n\n## Result\n\nThe sum is $\\frac{3}{4}$, so $p = 3$ and $q = 4$.\n\n$$p - q = 3 - 4 = \\boxed{-1}$$",
+      "reasoning_len": 0
+    },
+    {
+      "id": "constraint_logic",
+      "ttft_ms": 121.7,
+      "wall_s": 1.91,
+      "out_toks": 243,
+      "decode_tps": 136.15,
+      "content": "## Solving the Logic Puzzle\n\nLet me work through the constraints systematically.\n\n**Constraints:**\n1. Alice is not in chair 1\n2. Bob is not in chair 2\n3. Carol is immediately to the right of Alice\n\n**Step-by-step reasoning:**\n\n**From constraint 3:** Carol is immediately to the right of Alice, so Alice and Carol must be in adjacent chairs with Carol one position to the right. The possible (Alice, Carol) pairs are:\n- Alice in chair 1, Carol in chair 2\n- Alice in chair 2, Carol in chair 3\n\n**From constraint 1:** Alice is not in chair 1, so the first option is eliminated.\n\nThat leaves: **Alice in chair 2, Carol in chair 3.**\n\n**Remaining:** Bob must sit in chair 1.\n\n**Check constraint 2:** Bob is not in chair 2 \u2713 (Bob is in chair 1)\n\n## Answer\n\n| Chair | Person |\n|-------|--------|\n| 1 | **Bob** |\n| 2 | **Alice** |\n| 3 | **Carol** |",
+      "reasoning_len": 0
+    },
+    {
+      "id": "python_intervals",
+      "ttft_ms": 122.4,
+      "wall_s": 3.86,
+      "out_toks": 512,
+      "decode_tps": 136.97,
+      "content": "```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    \"\"\"\n    Merge all overlapping intervals.\n\n    Args:\n        intervals: A list of intervals, where each interval is [start, end].\n\n    Returns:\n        A list of merged, non-overlapping intervals sorted by start time.\n\n    Time Complexity:  O(N log N) \u2014 dominated by the sort step.\n    Space Complexity: O(N) \u2014 for the output list (O(1) auxiliary if in-place sort is used).\n    \"\"\"\n    # Edge cases: empty input or single interval\n    if not intervals or len(intervals) <= 1:\n        return intervals\n\n    # Sort intervals by start time\n    intervals.sort(key=lambda x: x[0])\n\n    merged = [intervals[0][:]]  # copy first interval to avoid mutating input\n\n    for current_start, current_end in intervals[1:]:\n        last_start, last_end = merged[-1]\n\n        if current_start <= last_end:\n            # Overlapping \u2014 extend the last merged interval\n            merged[-1][1] = max(last_end, current_end)\n        else:\n            # No overlap \u2014 start a new interval\n            merged.append([current_start, current_end])\n\n    return merged\n```\n\n## How It Works\n\n| Step | Action |\n|------|--------|\n| **1** | Handle edge cases (empty list, single interval) |\n| **2** | Sort all intervals by their start value |\n| **3** | Sweep through sorted intervals, merging greedily |\n\n## Walkthrough Example\n\n```python\nintervals = [[1, 3], [2, 6], [8, 10], [15, 18]]\n\n# After sorting:  [[1, 3], [2, 6], [8, 10], [15, 18]]\n#\n# [1,3] & [2,6]  \u2192 2 <= 3  \u2192 overlap \u2192 merge to [1,6]\n# [1,6] & [8,10] \u2192 8 > 6   \u2192 no overlap \u2192 keep separate\n# [8,10] & [15,18] \u2192 15 > 10 \u2192 no overlap \u2192 keep separate\n\nprint(merge_intervals(intervals",
+      "reasoning_len": 0
+    },
+    {
+      "id": "rust_csv",
+      "ttft_ms": 88.4,
+      "wall_s": 4.8,
+      "out_toks": 512,
+      "decode_tps": 108.62,
+      "content": "```rust\nfn parse_csv_line(line: &str) -> Vec<String> {\n    let mut fields = Vec::new();\n    let mut current = String::new();\n    let mut chars = line.chars().peekable();\n    let mut in_quotes = false;\n\n    while let Some(ch) = chars.next() {\n        match ch {\n            '\"' if in_quotes => {\n                // Peek ahead: \"\" means escaped quote, otherwise end of quoted field\n                if chars.peek() == Some(&'\"') {\n                    chars.next(); // consume the second quote\n                    current.push('\"');\n                } else {\n                    in_quotes = false;\n                }\n            }\n            '\"' => {\n                // Opening quote (only valid at field start)\n                in_quotes = true;\n            }\n            ',' if !in_quotes => {\n                fields.push(std::mem::take(&mut current));\n            }\n            _ => {\n                current.push(ch);\n            }\n        }\n    }\n\n    fields.push(current);\n    fields\n}\n```\n\n## How it works\n\n| Concept | Detail |\n|---|---|\n| **State machine** | A single `in_quotes` flag tracks whether we're inside a quoted field |\n| **Escaped quotes** | When we see `\"` inside quotes, we peek: if the next char is also `\"`, we push a literal `\"` and consume both; otherwise we close the quoted section |\n| **Field splitting** | Commas only split fields when `!in_quotes` |\n| **Zero allocations** | `std::mem::take` moves the `String` out and replaces it with an empty one, avoiding unnecessary clones |\n\n### Example usage\n\n```rust\nfn main() {\n    let line = r#\"name,\"a, comma\",\"say \"\"hi\"\"\",end\"#;\n    assert_eq!(\n        parse_csv_line(line),\n        vec![\"name\", \"a, comma\", r#\"say \"hi\"\"#, \"end\"]\n    );\n}\n```\n\n**Key design choices:**\n\n- **`peekable()` iterator** \u2014 lets us look ahead one character to distinguish `\"\"` (escaped) from `\"` (closing quote) without consuming it prematurely.\n- **`std::mem::take`** \u2014 efficiently transfers ownership of the accumulated `String` into the result vector, replacing it with a default",
+      "reasoning_len": 0
+    },
+    {
+      "id": "tech_explanation",
+      "ttft_ms": 86.9,
+      "wall_s": 4.97,
+      "out_toks": 506,
+      "decode_tps": 103.57,
+      "content": "# Multi-Head Self-Attention\n\n## Single-Head Attention\n\nGiven input **X** \u2208 \u211d^(n \u00d7 d_model), where *n* = sequence length:\n\n1. **Project** into query, key, value:\n   - Q = XW_Q \u2192 (n \u00d7 d_k)\n   - K = XW_K \u2192 (n \u00d7 d_k)\n   - V = XW_V \u2192 (n \u00d7 d_v)\n\n2. **Compute attention**:\n\n   Attention(Q, K, V) = softmax(QK^T / \u221ad_k) \u00b7 V\n\n   - QK^T \u2192 (n \u00d7 n) \u2014 pairwise similarity scores\n   - softmax along rows \u2192 (n \u00d7 n) \u2014 attention weights\n   - weights \u00b7 V \u2192 (n \u00d7 d_v) \u2014 output\n\n## Multi-Head Extension\n\nSplit into *h* heads (e.g., h = 8), each with reduced dimensionality:\n\n- d_k = d_v = d_model / h\n\nEach head *i* operates independently:\n- W_Q^i, W_K^i \u2208 \u211d^(d_model \u00d7 d_k)\n- W_V^i \u2208 \u211d^(d_model \u00d7 d_v)\n\nThen **concatenate** and project:\n\nMultiHead(Q,K,V) = Concat(head_1, \u2026, head_h) \u00b7 W_O\n\n- Concat \u2192 (n \u00d7 h\u00b7d_v) = (n \u00d7 d_model)\n- W_O \u2208 \u211d^(d_model \u00d7 d_model)\n- Output \u2192 (n \u00d7 d_model)\n\n## Why Scale by 1/\u221ad_k?\n\nThe dot product q \u00b7 k = \u03a3\u1d62 q\u1d62k\u1d62 is a sum of *d_k* terms. Assuming q\u1d62, k\u1d62 are independent random variables with mean 0 and variance 1:\n\n- **Var(q \u00b7 k) = d_k**\n\nAs d_k grows, the dot products grow large in magnitude. Large values push softmax into regions where it behaves like a **hard argmax** (near-one-hot), causing:\n\n- **Vanishing gradients** \u2014 softmax saturates, gradients \u2192 0\n- **Loss of soft attention** \u2014 the model can't blend information from multiple positions\n\nDividing by \u221ad_k normalizes the variance back to 1, keeping softmax in a well-behaved regime with useful gradient signal.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "vision_squares",
+      "ttft_ms": 162.6,
+      "wall_s": 0.48,
+      "out_toks": 36,
+      "decode_tps": 111.82,
+      "content": "Based on the image, there are two colored squares:\n\n*   **Left:** A **red** square.\n*   **Right:** A **blue** square.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "math500_thinking",
+      "ttft_ms": 82.5,
+      "wall_s": 2.85,
+      "out_toks": 494,
+      "decode_tps": 178.48,
+      "content": "## Setting Up\n\nThe series is a standard arithmetico-geometric series. Recall the identity, valid for $|x| < 1$:\n\n$$\\sum_{n=1}^{\\infty} n x^n = \\frac{x}{(1-x)^2}$$\n\n**Quick derivation:** Start with the geometric series $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$. Differentiating both sides gives $\\sum_{n=1}^{\\infty} n x^{n-1} = \\frac{1}{(1-x)^2}$. Multiplying by $x$ yields the result.\n\n## Evaluating\n\nWith $x = \\tfrac{1}{3}$:\n\n$$\\sum_{n=1}^{\\infty} \\frac{n}{3^n} = \\frac{\\tfrac{1}{3}}{\\left(1 - \\tfrac{1}{3}\\right)^2} = \\frac{\\tfrac{1}{3}}{\\left(\\tfrac{2}{3}\\right)^2} = \\frac{\\tfrac{1}{3}}{\\tfrac{4}{9}} = \\frac{1}{3}\\cdot\\frac{9}{4} = \\frac{3}{4}$$\n\n## Verification (partial sums)\n\n$$\\frac{1}{3} + \\frac{2}{9} + \\frac{3}{27} + \\frac{4}{81} + \\frac{5}{243} \\approx 0.3333 + 0.2222 + 0.1111 + 0.0494 + 0.0206 = 0.7366$$\n\nconverging nicely toward $0.75$. \u2713\n\n## Answer\n\nThe sum is $\\dfrac{3}{4}$, so $p = 3$, $q = 4$, and\n\n$$p - q = \\boxed{-1}$$",
+      "reasoning_len": 83
+    }
+  ]
+}

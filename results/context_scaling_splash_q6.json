@@ -1,0 +1,61 @@
+{
+  "model": "local/qwen4-35b-a3b-ud-q6-k-xl",
+  "engine": "Splash 1.7.6",
+  "results": [
+    {
+      "target_ctx": 1024,
+      "prompt_tokens": 1107,
+      "output_tokens": 220,
+      "ttft_ms": 470.7,
+      "prefill_tps": 2352.0,
+      "decode_tps": 124.52,
+      "wall_s": 2.24,
+      "needle_code": "KESTREL-4917",
+      "needle_hit": true
+    },
+    {
+      "target_ctx": 4096,
+      "prompt_tokens": 4173,
+      "output_tokens": 220,
+      "ttft_ms": 1606.2,
+      "prefill_tps": 2598.1,
+      "decode_tps": 104.52,
+      "wall_s": 3.71,
+      "needle_code": "OBSIDIAN-8204",
+      "needle_hit": true
+    },
+    {
+      "target_ctx": 16384,
+      "prompt_tokens": 16707,
+      "output_tokens": 220,
+      "ttft_ms": 6527.3,
+      "prefill_tps": 2559.5,
+      "decode_tps": 95.14,
+      "wall_s": 8.84,
+      "needle_code": "ZENITH-3159",
+      "needle_hit": true
+    },
+    {
+      "target_ctx": 32768,
+      "prompt_tokens": 33345,
+      "output_tokens": 220,
+      "ttft_ms": 13287.5,
+      "prefill_tps": 2509.5,
+      "decode_tps": 105.31,
+      "wall_s": 15.38,
+      "needle_code": "POLARIS-6742",
+      "needle_hit": true
+    },
+    {
+      "target_ctx": 65536,
+      "prompt_tokens": 66622,
+      "output_tokens": 220,
+      "ttft_ms": 27087.2,
+      "prefill_tps": 2459.5,
+      "decode_tps": 95.0,
+      "wall_s": 29.4,
+      "needle_code": "VORTEX-9083",
+      "needle_hit": true
+    }
+  ]
+}

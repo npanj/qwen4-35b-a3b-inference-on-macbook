@@ -1,0 +1,81 @@
+{
+  "name": "qwen4-35b-a3b-ud-q6-k-xl",
+  "load_s": 36.1,
+  "rss_gib": 2.53,
+  "avg_decode_tps": 169.91,
+  "avg_ttft_ms": 90.2,
+  "results": [
+    {
+      "id": "gsm8k_math",
+      "ttft_ms": 115.9,
+      "wall_s": 0.88,
+      "out_toks": 128,
+      "decode_tps": 168.29,
+      "content": "## Solving the Problem\n\n**Step 1: Find the number of eggs Janet uses for herself.**\n\n- Eggs eaten for breakfast: 3\n- Eggs used for muffins: 4\n- Total used: 3 + 4 = 7\n\n**Step 2: Find the remaining eggs to sell.**\n\n- 16 - 7 = 9 eggs remaining\n\n**Step 3: Calculate daily earnings at the farmers' market.**\n\n- 9 eggs \u00d7 $2 per egg = **$18**\n\nJanet makes **$18** every day at the farmers' market.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "math500_series",
+      "ttft_ms": 73.4,
+      "wall_s": 1.73,
+      "out_toks": 369,
+      "decode_tps": 222.81,
+      "content": "# Finding the Sum of $\\sum_{n=1}^{\\infty} \\frac{n}{3^n}$\n\n## Setting Up the Geometric Series Approach\n\nI'll use the known result for $\\sum_{n=1}^{\\infty} n x^n$. Starting from the geometric series:\n\n$$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x} \\quad \\text{for } |x| < 1$$\n\nTaking the derivative with respect to $x$:\n\n$$\\sum_{n=1}^{\\infty} n x^{n-1} = \\frac{1}{(1-x)^2}$$\n\nMultiplying both sides by $x$:\n\n$$\\sum_{n=1}^{\\infty} n x^n = \\frac{x}{(1-x)^2}$$\n\n## Substituting $x = \\frac{1}{3}$\n\n$$\\sum_{n=1}^{\\infty} \\frac{n}{3^n} = \\frac{\\frac{1}{3}}{\\left(1 - \\frac{1}{3}\\right)^2} = \\frac{\\frac{1}{3}}{\\left(\\frac{2}{3}\\right)^2} = \\frac{\\frac{1}{3}}{\\frac{4}{9}} = \\frac{1}{3} \\cdot \\frac{9}{4} = \\frac{9}{12} = \\frac{3}{4}$$\n\n## Result\n\nThe sum is $\\frac{3}{4}$, so $p = 3$ and $q = 4$.\n\n$$p - q = 3 - 4 = \\boxed{-1}$$",
+      "reasoning_len": 0
+    },
+    {
+      "id": "constraint_logic",
+      "ttft_ms": 102.5,
+      "wall_s": 1.54,
+      "out_toks": 257,
+      "decode_tps": 178.27,
+      "content": "## Solving the Puzzle\n\nLet me work through the constraints systematically.\n\n**Constraints:**\n1. Alice is not in chair 1\n2. Bob is not in chair 2\n3. Carol is immediately to the right of Alice\n\n**Step 1: Apply constraint 3 (Carol is immediately right of Alice)**\n\nThis means Alice and Carol must be in adjacent chairs with Carol to Alice's right. The possible (Alice, Carol) pairs are:\n- Alice in chair 1, Carol in chair 2\n- Alice in chair 2, Carol in chair 3\n\n**Step 2: Apply constraint 1 (Alice is not in chair 1)**\n\nThis eliminates the first option. So:\n- **Alice is in chair 2, Carol is in chair 3**\n\n**Step 3: Place Bob**\n\nThe only remaining chair is chair 1, so Bob sits in chair 1.\n\n**Step 4: Verify constraint 2 (Bob is not in chair 2)**\n\nBob is in chair 1 \u2713\n\n## Answer\n\n| Chair | Person |\n|-------|--------|\n| 1 | Bob |\n| 2 | Alice |\n| 3 | Carol |",
+      "reasoning_len": 0
+    },
+    {
+      "id": "python_intervals",
+      "ttft_ms": 103.5,
+      "wall_s": 3.18,
+      "out_toks": 512,
+      "decode_tps": 166.17,
+      "content": "```python\ndef merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    \"\"\"\n    Merge all overlapping intervals.\n\n    Args:\n        intervals: A list of intervals, where each interval is [start, end].\n\n    Returns:\n        A list of merged non-overlapping intervals, sorted by start time.\n\n    Time Complexity:  O(N log N) \u2014 dominated by the sort step.\n    Space Complexity: O(N) \u2014 for the output list (O(1) auxiliary if in-place sort is used).\n\n    Edge Cases:\n        - Empty list \u2192 returns empty list.\n        - Single interval \u2192 returned as-is.\n        - Identical intervals \u2192 merged into one.\n        - Intervals sharing an endpoint (e.g., [1,3] and [3,5]) \u2192 merged.\n    \"\"\"\n    # Edge case: empty or single-element input\n    if not intervals or len(intervals) <= 1:\n        return intervals[:]  # return a copy to avoid mutating input\n\n    # Sort intervals by start time (O(N log N))\n    intervals.sort(key=lambda x: x[0])\n\n    merged: list[list[int]] = []\n\n    for interval in intervals:\n        # If the result list is empty or the current interval doesn't overlap\n        # with the last merged interval, add it as a new entry.\n        if not merged or interval[0] > merged[-1][1]:\n            merged.append(interval)\n        # Otherwise, extend the last interval's end to cover both.\n        else:\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n```\n\n## How It Works\n\n| Step | Action | Cost |\n|------|--------|------|\n| 1 | **Sort** intervals by start time | O(N log N) |\n| 2 | **Single pass** \u2014 compare each interval's start with the previous interval's end | O(N) |\n| 3 | **Merge** by extending the end if they overlap | O(N) |\n\n**Total: O(N log N)**\n\n## Walkthrough Example\n\n```python\nintervals = [[1, 3], [2, 6], [8, 10], [15, 18]]\n\n# After sorting: [[1, 3], [2, ",
+      "reasoning_len": 0
+    },
+    {
+      "id": "rust_csv",
+      "ttft_ms": 73.1,
+      "wall_s": 3.95,
+      "out_toks": 510,
+      "decode_tps": 131.62,
+      "content": "```rust\nfn parse_csv_line(line: &str) -> Vec<String> {\n    let mut fields = Vec::new();\n    let mut current = String::new();\n    let mut chars = line.chars().peekable();\n\n    while let Some(ch) = chars.next() {\n        match ch {\n            '\"' => {\n                // Consume until closing quote\n                loop {\n                    match chars.next() {\n                        Some('\"') => {\n                            if chars.peek() == Some(&'\"') {\n                                // Escaped quote (\"\")\n                                chars.next();\n                                current.push('\"');\n                            } else {\n                                break; // End of quoted field\n                            }\n                        }\n                        Some(c) => current.push(c),\n                        None => break, // Unterminated quote\n                    }\n                }\n            }\n            ',' => {\n                fields.push(std::mem::take(&mut current));\n            }\n            c => current.push(c),\n        }\n    }\n\n    fields.push(current);\n    fields\n}\n```\n\n**How it works:**\n\n1. **Iterate** character-by-character via `Peekable`.\n2. **On `\"`**: enter a loop consuming characters until the closing `\"` is found. If the next char is *also* `\"`, it's an escaped quote (`\"\"` \u2192 literal `\"`), so push one `\"` and continue. Otherwise, the quoted field ends.\n3. **On `,`**: push the accumulated field and reset.\n4. **Otherwise**: append the character to the current field.\n5. **After the loop**: push the final field.\n\n**Example:**\n\n```rust\nfn main() {\n    let line = r#\"name,\"a, b\",\"say \"\"hi\"\"\"\"#;\n    assert_eq!(\n        parse_csv_line(line),\n        vec![\"name\", \"a, b\", \"say \\\"hi\\\"\"]\n    );\n}\n```\n\n**Key design choices:**\n\n- **`std::mem::take`** avoids cloning when pushing the current field \u2014 it moves the `String` out and replaces it with `String::new()` in one step.\n- **`Peekable`** lets us look ahead one character to distinguish `\"\"` (escaped) from `\"` (field terminator) without consuming it prematurely.\n- **No external crates** \u2014 only `std`.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "tech_explanation",
+      "ttft_ms": 72.8,
+      "wall_s": 3.43,
+      "out_toks": 512,
+      "decode_tps": 152.33,
+      "content": "# Multi-Head Self-Attention\n\n## Single-Head Attention\n\nGiven input **X** \u2208 \u211d^(n \u00d7 d_model), where *n* = sequence length:\n\n```\nQ = X\u00b7W_Q    W_Q \u2208 \u211d^(d_model \u00d7 d_k)    \u2192 Q \u2208 \u211d^(n \u00d7 d_k)\nK = X\u00b7W_K    W_K \u2208 \u211d^(d_model \u00d7 d_k)    \u2192 K \u2208 \u211d^(n \u00d7 d_k)\nV = X\u00b7W_V    W_V \u2208 \u211d^(d_model \u00d7 d_v)    \u2192 V \u2208 \u211d^(n \u00d7 d_v)\n\nAttention(Q, K, V) = softmax(QK^T / \u221ad_k) \u00b7 V\n```\n\nStep-by-step dimensions:\n\n| Step | Operation | Result shape |\n|------|-----------|-------------|\n| 1 | QK^T | (n \u00d7 d_k)(d_k \u00d7 n) \u2192 **(n \u00d7 n)** |\n| 2 | Scale by 1/\u221ad_k | **(n \u00d7 n)** |\n| 3 | Row-wise softmax | **(n \u00d7 n)** |\n| 4 | \u00b7 V | (n \u00d7 n)(n \u00d7 d_v) \u2192 **(n \u00d7 d_v)** |\n\n## Multi-Head Extension\n\nWith *h* heads (typically d_k = d_v = d_model / h):\n\n```\nhead_i = Attention(X\u00b7W_Q_i, X\u00b7W_K_i, X\u00b7W_V_i)   # each \u2192 (n \u00d7 d_v)\n\nMultiHead = Concat(head_1, \u2026, head_h) \u00b7 W_O\n```\n\n| Step | Shape |\n|------|-------|\n| Each head output | (n \u00d7 d_v) |\n| Concatenated | (n \u00d7 h\u00b7d_v) = **(n \u00d7 d_model)** |\n| W_O \u2208 \u211d^(d_model \u00d7 d_model) | **(n \u00d7 d_model)** |\n\nEach head learns a **different projection subspace**, so heads can specialize in different relational patterns (syntax, coreference, position, etc.).\n\n## Why Scale by 1/\u221ad_k?\n\n**The problem:** If the components of Q and K are independent random variables with mean 0 and variance 1, then each dot product q\u00b7k is a sum of *d_k* such products:\n\n$$q \\cdot k = \\sum_{i=1}^{d_k}",
+      "reasoning_len": 0
+    },
+    {
+      "id": "vision_squares",
+      "ttft_ms": 145.7,
+      "wall_s": 0.33,
+      "out_toks": 26,
+      "decode_tps": 143.51,
+      "content": "Based on the image provided, from left to right, there is a **red** square and a **blue** square.",
+      "reasoning_len": 0
+    },
+    {
+      "id": "math500_thinking",
+      "ttft_ms": 74.7,
+      "wall_s": 2.56,
+      "out_toks": 566,
+      "decode_tps": 227.66,
+      "content": "## Setting Up\n\nThe series is a standard arithmetico-geometric series. Recall the identity, valid for $|x| < 1$:\n\n$$\\sum_{n=1}^{\\infty} n x^n = \\frac{x}{(1-x)^2}$$\n\n**Quick derivation:** Start with the geometric series $\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$. Differentiating both sides gives $\\sum_{n=1}^{\\infty} n x^{n-1} = \\frac{1}{(1-x)^2}$. Multiplying by $x$ yields the result.\n\n## Evaluating\n\nWith $x = \\tfrac{1}{3}$:\n\n$$\\sum_{n=1}^{\\infty} \\frac{n}{3^n} = \\frac{\\tfrac{1}{3}}{\\left(1 - \\tfrac{1}{3}\\right)^2} = \\frac{\\tfrac{1}{3}}{\\left(\\tfrac{2}{3}\\right)^2} = \\frac{\\tfrac{1}{3}}{\\tfrac{4}{9}} = \\frac{1}{3}\\cdot\\frac{9}{4} = \\frac{3}{4}$$\n\n## Verification\n\nLet $S = \\frac{1}{3} + \\frac{2}{9} + \\frac{3}{27} + \\frac{4}{81} + \\cdots$. Then\n\n$$\\frac{S}{3} = \\frac{1}{9} + \\frac{2}{27} + \\frac{3}{81} + \\cdots$$\n\nSubtracting:\n\n$$S - \\frac{S}{3} = \\frac{1}{3} + \\frac{1}{9} + \\frac{1}{27} + \\cdots = \\frac{1/3}{1 - 1/3} = \\frac{1}{2}$$\n\nSo $\\frac{2S}{3} = \\frac{1}{2}$, giving $S = \\frac{3}{4}$. \u2713\n\n## Answer\n\nThe sum is $\\frac{3}{4}$, so $p = 3$, $q = 4$, and\n\n$$p - q = \\boxed{-1}$$",
+      "reasoning_len": 83
+    }
+  ]
+}

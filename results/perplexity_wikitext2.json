@@ -1,0 +1,13 @@
+{
+  "tool": "llama-perplexity (llama.cpp b12973, commit 59b7165)",
+  "dataset": "wikitext-2-raw/wiki.test.raw",
+  "chunks": 20,
+  "n_ctx": 512,
+  "batch_size": 2048,
+  "flags": "-ngl 99 -fa on --lazy-mode auto",
+  "results": [
+    {"quant": "UD-Q8_K_XL", "ppl": 7.3511, "stderr": 0.27435, "delta_pct_vs_q8": 0.00},
+    {"quant": "UD-Q6_K_XL", "ppl": 7.3772, "stderr": 0.27567, "delta_pct_vs_q8": 0.35},
+    {"quant": "UD-Q4_K_XL", "ppl": 7.4213, "stderr": 0.27652, "delta_pct_vs_q8": 0.95}
+  ]
+}
