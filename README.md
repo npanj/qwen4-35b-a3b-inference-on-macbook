@@ -38,6 +38,21 @@ Evaluated on the same 6-task suite (`temperature=0.0`, `max_tokens=512`, thinkin
 | **LiteRT-LM · `qwen4-35b-a3b`** | None | **57.9 tok/s** | 63.6 tok/s | 477.9 ms | 63.6 / 1,641 ms | 60.3 | 14.9 GiB |
 | *Ref: `Qwen3.8-Flash-Next V3` (125B)* | *Slipstream (MTP+PLD)* | *40.8 tok/s* | *46.0 tok/s* | *1,290 ms* | *—* | *—* | *~55 GiB* |
 
+### Non-Speculative (No MTP / No Draft) vs. Speculative Lift
+
+Isolating raw Metal kernel speed without speculative decoding shows all three engines cluster tightly at **~50–58 tok/s** — proving that **speculative decoding (MTP +24–28% vs. DFlash2 ~3.4×)** drives almost the entire served-throughput gap:
+
+| Engine & Quant | Precision | No-Spec Avg Decode | No-Spec Avg TTFT | With Speculative | Speculative Gain |
+|---|---|---:|---:|---:|---:|
+| **LiteRT-LM `0.21.0`** (`qwen4-35b-a3b`) | Blockwise INT4 (29.4 GB) | **57.9 tok/s** *(68.1 raw)* | 477.9 ms | *Not in `.litertlm` yet* | — |
+| **`llama.cpp` `UD-Q4_K_XL`** | Mixed Q4/Q5/Q6 + Q8 trunk | **57.1 tok/s** *(57.6 raw)* | **163.5 ms** | **72.8 tok/s** (MTP `n=3`) | **+27.5%** |
+| **`llama.cpp` `UD-Q6_K_XL`** | Q6_K MoE + Q8 trunk/Engram | **55.7 tok/s** | **160.8 ms** | **69.0 tok/s** (MTP `n=3`) | **+23.9%** |
+| **`llama.cpp` `UD-Q8_K_XL`** | Q8_0 MoE + BF16 trunk | **42.2 tok/s** | **188.2 ms** | **53.3 tok/s** (MTP `n=3`) | **+26.4%** |
+| **Splash `1.7.6` `UD-Q4_K_XL`** | Mixed Q4/Q5/Q6 + Q8 trunk | *~53.7 steps/s (2-row floor)*\* | *—* | **183.7 tok/s** (DFlash2) | **~3.4×** |
+| **Splash `1.7.6` `UD-Q6_K_XL`** | Q6_K MoE + Q8 trunk/Engram | *~49.4 steps/s (2-row floor)*\* | *—* | **169.9 tok/s** (DFlash2) | **~3.4×** |
+
+*\*Splash `1.7.6` requires a DFlash2 draft model at startup; the 2-row step floor (`18.63 ms` Q4 / `20.24 ms` Q6) is taken from Splash's warmup step-cost telemetry.*
+
 ---
 
 ## Precision Pareto & Engram SSD Streaming

@@ -56,10 +56,24 @@ Because `UD-Q6_K_XL` already upgrades `token_embd`, `output`, `MTP`, and `Engram
 ## 3. Engine Architecture & Speculative Decoding Showdown
 
 ### Why Splash `1.7.6` Beats `llama.cpp` by 2.5× and `LiteRT-LM` by 3×
-1. **RadixArk DFlash2 vs. 1-Layer MTP vs. Autoregressive:**
-   - **LiteRT-LM (`0.21.0`):** No speculative decoding (`1.0 tok/cycle`). Raw Metal execution via ML Drift is actually faster than `llama.cpp` without MTP (`65–68` vs `57.6 tok/s` raw; `2,227` vs `1,242 tok/s` prefill at 2K), proving ML Drift's Metal kernels are competitive — it is simply bottlenecked by 1 token per forward pass.
-   - **`llama.cpp` (`b12973`):** Built-in 1-layer MTP (`--spec-type draft-mtp --spec-draft-n-max 3`) achieves **45–59% draft acceptance** (averaging ~52–53%), lifting `UD-Q4_K_XL` from `57.1` → **`72.8 tok/s`** (+27.5%).
-   - **Splash `1.7.6`:** Combines shape-specialized Metal 4 kernels with **RadixArk's `Qwen4-35B-A3B-Dflash2`** block drafter, averaging **3.9–6.9 tokens accepted per verification cycle** (5.1 tok/cyc average on Q4) — pushing decode to **183.7 tok/s** (Q4) and **169.9 tok/s** (Q6) with sub-100 ms TTFT.
+1. **Non-Speculative Baseline (No MTP / No Draft) — All Engines Are Tightly Clustered:**
+   Measuring pure autoregressive decode (1 token/forward pass) across the exact same 6-task suite isolates raw Metal kernel efficiency from speculative decoding:
+
+   | Engine & Quant | No-Spec Served Avg | No-Spec TTFT | With Speculative | Speculative Lift |
+   |---|---:|---:|---:|---:|
+   | **LiteRT-LM `0.21.0`** (INT4, 29.4 GB) | **57.9 tok/s** *(68.1 raw)* | 477.9 ms | *Not in `.litertlm` yet* | — |
+   | **`llama.cpp` `UD-Q4_K_XL`** | **57.1 tok/s** *(57.6 raw)* | **163.5 ms** | **72.8 tok/s** (MTP `n=3`) | **+27.5%** |
+   | **`llama.cpp` `UD-Q6_K_XL`** | **55.7 tok/s** | **160.8 ms** | **69.0 tok/s** (MTP `n=3`) | **+23.9%** |
+   | **`llama.cpp` `UD-Q8_K_XL`** | **42.2 tok/s** | **188.2 ms** | **53.3 tok/s** (MTP `n=3`) | **+26.4%** |
+   | **Splash `1.7.6` `UD-Q4_K_XL`** | *~53.7 steps/s (18.6 ms 2-row)*\* | *—* | **183.7 tok/s** (DFlash2) | **~3.4×** |
+   | **Splash `1.7.6` `UD-Q6_K_XL`** | *~49.4 steps/s (20.2 ms 2-row)*\* | *—* | **169.9 tok/s** (DFlash2) | **~3.4×** |
+
+   *\*Splash `1.7.6` requires a DFlash2 draft model at startup; its 2-row step floor comes from Splash's own warmup step-cost measurements (`18.63 ms` Q4, `20.24 ms` Q6).*
+
+2. **RadixArk DFlash2 vs. 1-Layer MTP vs. Autoregressive:**
+   - **LiteRT-LM (`0.21.0`):** No speculative decoding (`1.0 tok/cycle`, `Speculative Decoding: NO` in `litert-lm describe`). Raw Metal execution via ML Drift is actually faster than `llama.cpp` without MTP (`65–68` vs `57.6 tok/s` raw; `2,227` vs `1,242 tok/s` prefill at 2K), aided by its compact blockwise INT4 footprint (`29.4 GB`, no MTP) — it is simply bottlenecked by 1 token per forward pass.
+   - **`llama.cpp` (`b12973`):** Built-in 1-layer MTP (`--spec-type draft-mtp --spec-draft-n-max 3`) achieves **45–59% draft acceptance** (~52–53% avg), delivering a consistent **+24% to +27.5%** speedup across Q4, Q6, and Q8.
+   - **Splash `1.7.6`:** Combines shape-specialized Metal 4 kernels with **RadixArk's `Qwen4-35B-A3B-Dflash2`** block drafter. Because verifying **16 draft rows in parallel (`26.2 ms`)** costs only **+40%** more than a 2-row step (`18.6 ms`) on the M5 Pro GPU, Splash averages **3.9–6.9 tokens accepted per verification cycle** (5.1 tok/cyc on Q4) — pushing decode to **183.7 tok/s** (Q4) and **169.9 tok/s** (Q6) with sub-100 ms TTFT.
 
 ---
 

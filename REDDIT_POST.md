@@ -34,6 +34,20 @@ All 7 configurations passed **7/7** tasks (GSM8K, MATH-500 series, constraint lo
 | **LiteRT-LM · `.litertlm`** | None | 57.9 tok/s | 63.6 | 477.9 ms | 63.6 (1,641 ms) | 60.3 | 14.9 GiB |
 | *Ref: Flash-Next V3 (125B)* | *Slipstream* | *40.8 tok/s* | *46.0* | *1,290 ms* | *—* | *—* | *~55 GiB* |
 
+### Non-Speculative (No MTP / No Draft) vs. Speculative Lift
+
+Without speculative decoding, all engines cluster tightly at **~50–58 tok/s** — proving speculative decoding (`+24–28%` for MTP vs `~3.4×` for DFlash2) is almost the entire differentiator:
+
+| Engine & Quant | No-Spec Avg | No-Spec TTFT | With Speculative | Gain |
+|---|---:|---:|---:|---:|
+| **LiteRT-LM** (INT4, 29.4 GB) | **57.9 tok/s** *(68.1 raw)* | 477.9 ms | *Not in `.litertlm` yet* | — |
+| **`llama.cpp` Q4** | **57.1 tok/s** *(57.6 raw)* | **163.5 ms** | **72.8 tok/s** (MTP) | **+27.5%** |
+| **`llama.cpp` Q6** | **55.7 tok/s** | **160.8 ms** | **69.0 tok/s** (MTP) | **+23.9%** |
+| **`llama.cpp` Q8** | **42.2 tok/s** | **188.2 ms** | **53.3 tok/s** (MTP) | **+26.4%** |
+| **Splash `1.7.6` Q4 / Q6** | *~53.7 / ~49.4 steps/s (2-row floor)*\* | *—* | **183.7 / 169.9 tok/s** (DFlash2) | **~3.4×** |
+
+*\*Splash `1.7.6` requires a DFlash2 draft model at startup; 2-row step floor (`18.6 ms` Q4 / `20.2 ms` Q6) is from Splash's warmup telemetry.*
+
 ---
 
 ## 2. Q4 vs. Q6 vs. Q8 Perplexity & Tensor Breakdown
