@@ -53,7 +53,6 @@ def chart_1_engines():
         "llama.cpp\nUD-Q6_K_XL",
         "LiteRT-LM\n.litertlm",
         "llama.cpp\nUD-Q8_K_XL",
-        "Flash-Next V3\n(125B Slipstream)",
     ]
     vals = [
         sq4["avg_decode_tps"],
@@ -63,9 +62,8 @@ def chart_1_engines():
         lq6["avg_decode_tps"],
         lt["avg_decode_tps"],
         lq8["avg_decode_tps"],
-        40.8,
     ]
-    colors = ["#3fb950", "#2ea043", "#238636", "#58a6ff", "#388bfd", "#d29922", "#1f6feb", "#6e7681"]
+    colors = ["#3fb950", "#2ea043", "#238636", "#58a6ff", "#388bfd", "#d29922", "#1f6feb"]
     y = np.arange(len(labels))[::-1]
     bars = ax1.barh(y, vals, color=colors, height=0.66, edgecolor="#0d1117", linewidth=0.8)
     ax1.set_yticks(y)

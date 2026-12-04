@@ -32,7 +32,6 @@ All 7 configurations passed **7/7** tasks (GSM8K, MATH-500 series, constraint lo
 | **`llama.cpp` · Q6** | MTP `n=3` (52%) | 69.0 tok/s | 72.6 | 191.3 ms | 81.5 (346 ms) | 70.9 | 30.0 GiB |
 | **`llama.cpp` · Q8** | MTP `n=3` (52%) | 53.3 tok/s | 57.6 | 212.2 ms | 54.2 (392 ms) | 54.9 | 39.3 GiB |
 | **LiteRT-LM · `.litertlm`** | None | 57.9 tok/s | 63.6 | 477.9 ms | 63.6 (1,641 ms) | 60.3 | 14.9 GiB |
-| *Ref: Flash-Next V3 (125B)* | *Slipstream* | *40.8 tok/s* | *46.0* | *1,290 ms* | *—* | *—* | *~55 GiB* |
 
 ### Non-Speculative (No MTP / No Draft) vs. Speculative Lift
 

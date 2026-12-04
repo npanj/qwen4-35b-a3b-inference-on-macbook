@@ -8,22 +8,22 @@
 
 ## 1. Architectural Analysis: Why `Qwen4-35B-A3B` Fits Apple Silicon So Well
 
-`Qwen4-35B-A3B` (`qwen4_moe`) is the productionized, laptop-sized successor to the experimental `Qwen3.8-Flash-Next` (`qwen4exp`). Both share the same hybrid architecture — 3:1 Gated DeltaNet + Qwen Sparse Attention (QSA), 4-stream gated residual hyper-connections, a single-layer n-gram lookup table (PLE / Engram), 1-layer Multi-Token Prediction (MTP), and a 27-layer vision tower — scaled so that **all 256 routed experts stay 100% resident in RAM on a 64 GB MacBook**:
+`Qwen4-35B-A3B` (`qwen4_moe`) combines a **3:1 hybrid Gated DeltaNet + Qwen Sparse Attention (QSA)** backbone with 4-stream gated residual hyper-connections, a single-layer 20B n-gram lookup table (PLE / Engram), 1-layer Multi-Token Prediction (MTP), and a 27-layer vision tower — sized so that **all 256 routed experts stay 100% resident in RAM on a 64 GB MacBook**:
 
-| Architectural Parameter | **Qwen4-35B-A3B** (`qwen4_moe`) | **Qwen3.8-Flash-Next** (`qwen4exp`) |
-|---|---|---|
-| **Total Parameters** | **35B** core + **20B** Engram + **2B** MTP + Vision (~57B) | **125.7B** total (incl. ~51B n-gram + MTP + Vision) |
-| **Active Parameters / tok** | **~3B** | **7.3B** |
-| **Layers** | **40** (`10 × [3 GDN + 1 QSA]`) | **48** (`12 × [3 GDN + 1 QSA]`) |
-| **Hidden Size** | **2048** | **2560** |
-| **MoE Experts** | **256** routed (**8 active** + 1 shared), intermediate **512** | **512** routed (**10 active** + 1 shared), intermediate **640** |
-| **Gated DeltaNet (Linear)** | 16 QK heads, **32 V heads**, head_dim 128, conv 4 | 16 QK heads, **48 V heads**, head_dim 128, conv 4 |
-| **Qwen Sparse Attn (QSA)** | **16 Q**, 2 KV heads, head_dim 256, RoPE 64 (`0.25`), indexer 4Q/1KV, budget **2048** | **24 Q**, 2 KV heads, head_dim 256, RoPE 64 (`0.25`), indexer 4Q/1KV, budget **2048** |
-| **Hyper-Connections** | 4 streams, bottleneck rank **256** | 4 streams, bottleneck rank **320** |
-| **N-gram Table (Engram/PLE)** | Layer **2**, 3-gram, 16 heads × **128** dim, 10M base (11.5–21.8 GB) | Layer **1**, 3-gram, 16 heads × **160** dim, 20M base (26.8 GiB) |
-| **Native Context** | **1,048,576 (1M)** | 262,144 (256K) |
+| Architectural Parameter | **Qwen4-35B-A3B** (`qwen4_moe`) |
+|---|---|
+| **Total Parameters** | **35B** core + **20B** Engram + **2B** MTP + Vision (~57B) |
+| **Active Parameters / tok** | **~3B** |
+| **Layers** | **40** (`10 × [3 GDN + 1 QSA]`) |
+| **Hidden Size** | **2048** |
+| **MoE Experts** | **256** routed (**8 active** + 1 shared), intermediate **512** |
+| **Gated DeltaNet (Linear)** | 16 QK heads, **32 V heads**, head_dim 128, conv 4 |
+| **Qwen Sparse Attn (QSA)** | **16 Q**, 2 KV heads, head_dim 256, RoPE 64 (`0.25`), indexer 4Q/1KV, budget **2048** |
+| **Hyper-Connections** | 4 streams, bottleneck rank **256** |
+| **N-gram Table (Engram/PLE)** | Layer **2**, 3-gram, 16 heads × **128** dim, 10M base (11.5–21.8 GB) |
+| **Native Context** | **1,048,576 (1M)** |
 
-**Key consequence for Apple Silicon:** On `Qwen3.8-Flash-Next` (95.5 GiB), routed MoE experts (~68 GiB) exceeded 64 GB RAM and had to stream from SSD on every token across 48 layers. On `Qwen4-35B-A3B`, **zero MoE experts need to stream from SSD** — only the single layer-2 Engram lookup table stays on NVMe, while only ~3B parameters execute per token.
+**Key consequence for Apple Silicon:** All 256 routed MoE experts fit comfortably in 64 GB unified memory at Q4–Q8, so **zero MoE experts need to stream from SSD** — only the single layer-2 Engram lookup table stays on NVMe, while only ~3B parameters execute per token.
 
 ---
 
@@ -49,7 +49,7 @@ Probing the GGUF headers of `unsloth/Qwen4-35B-A3B-GGUF` reveals how Unsloth Dyn
 - **`UD-Q6_K_XL`:** `7.3772 ± 0.276` (**+0.35%**, `-0.0441` better than Q4)
 - **`UD-Q4_K_XL`:** `7.4213 ± 0.277` (**+0.95%**)
 
-Because `UD-Q6_K_XL` already upgrades `token_embd`, `output`, `MTP`, and `Engram` to `Q8_0` **and** all 40 MoE layers to `Q6_K` for only **+4.9 GiB RAM** and **-7.5% speed** vs `UD-Q4_K_XL`, manual GGUF splicing (which was critical on Flash-Next) is unnecessary on 64 GB Macs.
+Because `UD-Q6_K_XL` already upgrades `token_embd`, `output`, `MTP`, and `Engram` to `Q8_0` **and** all 40 MoE layers to `Q6_K` for only **+4.9 GiB RAM** and **-7.5% speed** vs `UD-Q4_K_XL`, manual GGUF splicing is unnecessary on 64 GB Macs.
 
 ---
 

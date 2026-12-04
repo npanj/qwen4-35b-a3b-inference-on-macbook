@@ -36,7 +36,6 @@ Evaluated on the same 6-task suite (`temperature=0.0`, `max_tokens=512`, thinkin
 | **`llama.cpp` · `UD-Q6_K_XL`** | MTP `n=3` (52% acc) | **69.0 tok/s** | 72.6 tok/s | 191.3 ms | 81.5 / 346 ms | 70.9 | 30.0 GiB |
 | **`llama.cpp` · `UD-Q8_K_XL`** | MTP `n=3` (52% acc) | **53.3 tok/s** | 57.6 tok/s | 212.2 ms | 54.2 / 392 ms | 54.9 | 39.3 GiB |
 | **LiteRT-LM · `qwen4-35b-a3b`** | None | **57.9 tok/s** | 63.6 tok/s | 477.9 ms | 63.6 / 1,641 ms | 60.3 | 14.9 GiB |
-| *Ref: `Qwen3.8-Flash-Next V3` (125B)* | *Slipstream (MTP+PLD)* | *40.8 tok/s* | *46.0 tok/s* | *1,290 ms* | *—* | *—* | *~55 GiB* |
 
 ### Non-Speculative (No MTP / No Draft) vs. Speculative Lift
 
@@ -125,4 +124,4 @@ splash serve \
   --port 8000
 ```
 
-See [`REPORT.md`](REPORT.md) for the complete technical analysis, GGUF tensor precision anatomy, and architecture comparison against `Qwen3.8-Flash-Next` and `Inkling 2 Mini`.
+See [`REPORT.md`](REPORT.md) for the complete technical analysis, GGUF tensor precision anatomy, and architectural overview of `Qwen4-35B-A3B`.
